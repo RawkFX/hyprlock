@@ -643,6 +643,9 @@ void CHyprlock::onKey(uint32_t key, bool down) {
         return;
     }
 
+    if (g_pSeatManager->m_pXKBState)
+        xkb_state_update_key(g_pSeatManager->m_pXKBState, key + 8, down ? XKB_KEY_DOWN : XKB_KEY_UP);
+
     if (down)
         m_vPressedKeys.push_back(key);
     else {
@@ -710,10 +713,6 @@ void CHyprlock::handleKeySym(xkb_keysym_t sym, bool composed) {
                 m_sPasswordState.passBuffer.pop_back();
             m_sPasswordState.passBuffer = m_sPasswordState.passBuffer.substr(0, m_sPasswordState.passBuffer.length() - 1);
         }
-    } else if (SYM == XKB_KEY_Caps_Lock) {
-        m_bCapsLock = !m_bCapsLock;
-    } else if (SYM == XKB_KEY_Num_Lock) {
-        m_bNumLock = !m_bNumLock;
     } else {
         char buf[16] = {0};
         int  len     = (composed) ? xkb_compose_state_get_utf8(g_pSeatManager->m_pXKBComposeState, buf, sizeof(buf)) /* nullbyte */ + 1 :
